@@ -40,5 +40,10 @@ class VerificationFailedFragment : Fragment() {
     binding.backButton.setOnClickListener {
       findNavController().popBackStack()
     }
+    binding.logsButton.setOnClickListener {
+      findNavController().navigate(
+        VerificationFailedFragmentDirections.actionVerificationFailedFragmentToLogsFragment()
+      )
+    }
   }
 }
