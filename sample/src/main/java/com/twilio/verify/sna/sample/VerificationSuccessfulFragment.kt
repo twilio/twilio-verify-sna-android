@@ -40,5 +40,10 @@ class VerificationSuccessfulFragment : Fragment() {
     binding.backButton.setOnClickListener {
       findNavController().popBackStack()
     }
+    binding.logsButton.setOnClickListener {
+      findNavController().navigate(
+        VerificationSuccessfulFragmentDirections.actionVerificationSuccessfulFragmentToLogsFragment()
+      )
+    }
   }
 }
