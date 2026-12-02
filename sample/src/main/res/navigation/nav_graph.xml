@@ -50,7 +50,11 @@
       android:id="@+id/verificationFailedFragment"
       android:name="com.twilio.verify.sna.sample.VerificationFailedFragment"
       android:label="fragment_verification_failed"
-      tools:layout="@layout/fragment_verification_failed" />
+      tools:layout="@layout/fragment_verification_failed">
+    <action
+        android:id="@+id/action_verificationFailedFragment_to_logsFragment"
+        app:destination="@id/logsFragment" />
+  </fragment>
   <fragment
       android:id="@+id/verifyingFragment"
       android:name="com.twilio.verify.sna.sample.VerifyingFragment"
@@ -79,5 +83,9 @@
       android:id="@+id/verificationSuccessfulFragment"
       android:name="com.twilio.verify.sna.sample.VerificationSuccessfulFragment"
       android:label="fragment_verification_successful"
-      tools:layout="@layout/fragment_verification_successful" />
+      tools:layout="@layout/fragment_verification_successful">
+    <action
+        android:id="@+id/action_verificationSuccessfulFragment_to_logsFragment"
+        app:destination="@id/logsFragment" />
+  </fragment>
 </navigation>
