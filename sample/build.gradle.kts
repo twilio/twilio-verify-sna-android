@@ -25,12 +25,12 @@ val verifySnaVersionName: String by rootProject.extra
 
 android {
   namespace = "com.twilio.verify.sna.sample"
-  compileSdk = 36
+  compileSdk = 37
 
   defaultConfig {
     applicationId = "com.twilio.verify.sna.sample"
     minSdk = 23
-    targetSdk = 36
+    targetSdk = 37
     versionCode = verifySnaVersionCode.toInt()
     versionName = verifySnaVersionName
 

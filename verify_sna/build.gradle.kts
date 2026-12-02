@@ -29,11 +29,10 @@ val pomArtifactId: String by project
 
 android {
   namespace = "com.twilio.verify_sna"
-  compileSdk = 36
+  compileSdk = 37
 
   defaultConfig {
     minSdk = 21
-    targetSdk = 36
 
     testInstrumentationRunner= "androidx.test.runner.AndroidJUnitRunner"
     consumerProguardFiles("consumer-rules.pro")
