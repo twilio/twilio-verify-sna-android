@@ -16,13 +16,17 @@
 
 package com.twilio.verify_sna
 
-import android.content.Context
 import com.google.common.truth.Truth.assertThat
 import com.twilio.verify_sna.common.TwilioVerifySnaException
 import com.twilio.verify_sna.domain.requestmanager.RequestManager
+import com.twilio.verify_sna.domain.twilioverifysna.ConcreteTwilioVerifySna
+import com.twilio.verify_sna.hardware.EmulatorDetectionHelper
 import com.twilio.verify_sna.networking.NetworkRequestResult
 import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -35,15 +39,14 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class TwilioVerifySnaTest {
 
-  private val context: Context = mockk()
   private val requestManager: RequestManager = mockk()
+  private val emulatorDetectionHelper: EmulatorDetectionHelper = mockk()
   private lateinit var twilioVerifySna: TwilioVerifySna
 
   @Before
   fun setUp() {
-    twilioVerifySna = TwilioVerifySna.Builder(context)
-      .requestManager(requestManager)
-      .build()
+    every { emulatorDetectionHelper() } returns false
+    twilioVerifySna = ConcreteTwilioVerifySna(requestManager, emulatorDetectionHelper)
   }
 
   @Test
@@ -174,6 +177,74 @@ class TwilioVerifySnaTest {
       Assert.assertTrue(
         actualResult?.twilioVerifySnaException is TwilioVerifySnaException.NoResultFromUrl
       )
+    }
+  }
+
+  @Test
+  fun `Process an Url on an emulator fails before performing the request`() {
+    runBlocking {
+      val url = "https://www.test.com"
+      every { emulatorDetectionHelper() } returns true
+
+      val processUrlResult = withContext(Dispatchers.IO) {
+        twilioVerifySna.processUrl(url)
+      }
+
+      val actualResult = processUrlResult as? ProcessUrlResult.Fail
+      Assert.assertNotNull(actualResult)
+      assertThat(actualResult?.twilioVerifySnaException)
+        .isEqualTo(TwilioVerifySnaException.CellularNetworkNotAvailable("Emulator detected"))
+      assertThat(actualResult?.twilioVerifySnaException?.message).contains("Emulator detected")
+      coVerify(exactly = 0) { requestManager.processUrl(any()) }
+    }
+  }
+
+  @Test
+  fun `Process an Url on a physical device performs the request`() {
+    runBlocking {
+      val url = "https://www.test.com"
+      val networkRequestResult = NetworkRequestResult(
+        200, "ErrorCode=0&ErrorDescription=Success&Carrier=VZW"
+      )
+      coEvery { requestManager.processUrl(url) } returns networkRequestResult
+
+      val result = withContext(Dispatchers.IO) {
+        twilioVerifySna.processUrl(url)
+      }
+
+      assertThat(result).isEqualTo(ProcessUrlResult.Success(networkRequestResult))
+      verify(exactly = 1) { emulatorDetectionHelper() }
+      coVerify(exactly = 1) { requestManager.processUrl(url) }
+    }
+  }
+
+  @Test
+  fun `An invalid Url is reported before the emulator check`() {
+    runBlocking {
+      every { emulatorDetectionHelper() } returns true
+
+      val processUrlResult = withContext(Dispatchers.IO) {
+        twilioVerifySna.processUrl("invalidurl")
+      }
+
+      val actualResult = processUrlResult as? ProcessUrlResult.Fail
+      assertThat(actualResult?.twilioVerifySnaException)
+        .isEqualTo(TwilioVerifySnaException.InvalidUrlException)
+      verify(exactly = 0) { emulatorDetectionHelper() }
+    }
+  }
+
+  @Test
+  fun `Running on the main thread is reported before the emulator check`() {
+    runBlocking {
+      every { emulatorDetectionHelper() } returns true
+
+      val processUrlResult = twilioVerifySna.processUrl("https://www.test.com")
+
+      val actualResult = processUrlResult as? ProcessUrlResult.Fail
+      assertThat(actualResult?.twilioVerifySnaException)
+        .isEqualTo(TwilioVerifySnaException.RunInMainThreadException)
+      verify(exactly = 0) { emulatorDetectionHelper() }
     }
   }
 }

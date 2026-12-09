@@ -32,10 +32,15 @@ sealed class TwilioVerifySnaException(
     technicalError = "Unable to convert the URL string to an URL object."
   )
 
-  object CellularNetworkNotAvailable : TwilioVerifySnaException(
-    description = "Cellular network not available.",
-    technicalError = "ConnectivityManager established that a cellular network is not available, running on a simulator or a device with no sim card is no supported."
-  )
+  data class CellularNetworkNotAvailable(private val knownReason: String? = null) :
+    TwilioVerifySnaException(
+      description = if (knownReason == null) {
+        "Cellular network not available."
+      } else {
+        "Cellular network not available. Reason: $knownReason"
+      },
+      technicalError = "ConnectivityManager established that a cellular network is not available, running on an emulator or a device with no sim card is no supported."
+    )
 
   data class NoResultFromUrl(private val result: String) : TwilioVerifySnaException(
     description = "Unable to get a valid result from the requested URL ($result).",
