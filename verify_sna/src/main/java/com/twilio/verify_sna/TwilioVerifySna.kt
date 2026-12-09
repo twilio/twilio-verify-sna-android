@@ -20,6 +20,7 @@ import android.content.Context
 import com.twilio.verify_sna.domain.requestmanager.ConcreteRequestManager
 import com.twilio.verify_sna.domain.requestmanager.RequestManager
 import com.twilio.verify_sna.domain.twilioverifysna.ConcreteTwilioVerifySna
+import com.twilio.verify_sna.hardware.EmulatorDetectionHelperImpl
 import com.twilio.verify_sna.networking.ConcreteNetworkRequestProvider
 import com.twilio.verify_sna.networking.RequestNetworkWithRetryHelperImpl
 import com.twilio.verify_sna.networking.IsMobileDataEnabledHelperImpl
@@ -57,7 +58,10 @@ interface TwilioVerifySna {
      * Builds an instance of TwilioVerifySna
      */
     fun build(): TwilioVerifySna {
-      return ConcreteTwilioVerifySna(requestManager)
+      return ConcreteTwilioVerifySna(
+        requestManager,
+        EmulatorDetectionHelperImpl()
+        )
     }
   }
 }
