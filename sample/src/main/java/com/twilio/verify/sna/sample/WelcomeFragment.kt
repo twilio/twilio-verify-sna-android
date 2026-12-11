@@ -82,17 +82,7 @@ class WelcomeFragment : Fragment() {
     }
     // save in cache the phone number and backend URL
     saveInPreferences(phoneNumber, backendUrl)
-    when (cellularCoverageStatus()) {
-      CellularCoverageStatus.SIM_NOT_READY -> {
-        showErrorMessage(R.string.sim_not_ready_error)
-        return
-      }
-      CellularCoverageStatus.MOBILE_DATA_DISABLED -> {
-        showErrorMessage(R.string.mobile_data_disabled_error)
-        return
-      }
-      CellularCoverageStatus.AVAILABLE -> Unit
-    }
+
     val action = WelcomeFragmentDirections
       .actionWelcomeFragmentToVerifyingFragment(
         "+$countryCode$phoneNumber", backendUrl
@@ -104,24 +94,6 @@ class WelcomeFragment : Fragment() {
     Toast.makeText(requireContext(), messageRes, Toast.LENGTH_SHORT).show()
   }
 
-  /**
-   * Verifies cellular network is on, returning the specific reason when it isn't so the user
-   * can be told what to do about it.
-   */
-  private fun cellularCoverageStatus(): CellularCoverageStatus {
-    val telephonyManager =
-      requireActivity().getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
-    if (telephonyManager.simState != TelephonyManager.SIM_STATE_READY) {
-      return CellularCoverageStatus.SIM_NOT_READY
-    }
-
-    return if (isMobileDataEnabledHelper()) {
-      CellularCoverageStatus.AVAILABLE
-    } else {
-      CellularCoverageStatus.MOBILE_DATA_DISABLED
-    }
-  }
-
   private fun saveInPreferences(phoneNumber: String, backendUrl: String) {
     val preferences = requireActivity().getPreferences(Context.MODE_PRIVATE) ?: return
     with(preferences.edit()) {
@@ -129,11 +101,5 @@ class WelcomeFragment : Fragment() {
       putString(BACKEND_URL_KEY, backendUrl)
       apply()
     }
-  }
-
-  private enum class CellularCoverageStatus {
-    AVAILABLE,
-    SIM_NOT_READY,
-    MOBILE_DATA_DISABLED
   }
 }

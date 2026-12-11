@@ -17,6 +17,7 @@
 package com.twilio.verify_sna
 
 import com.google.common.truth.Truth.assertThat
+import com.twilio.verify_sna.common.EMULATOR_DETECTED_REASON
 import com.twilio.verify_sna.common.TwilioVerifySnaException
 import com.twilio.verify_sna.domain.requestmanager.RequestManager
 import com.twilio.verify_sna.domain.twilioverifysna.ConcreteTwilioVerifySna
@@ -193,7 +194,7 @@ class TwilioVerifySnaTest {
       val actualResult = processUrlResult as? ProcessUrlResult.Fail
       Assert.assertNotNull(actualResult)
       assertThat(actualResult?.twilioVerifySnaException)
-        .isEqualTo(TwilioVerifySnaException.CellularNetworkNotAvailable("Emulator detected"))
+        .isEqualTo(TwilioVerifySnaException.CellularNetworkNotAvailable(EMULATOR_DETECTED_REASON))
       assertThat(actualResult?.twilioVerifySnaException?.message).contains("Emulator detected")
       coVerify(exactly = 0) { requestManager.processUrl(any()) }
     }
@@ -246,5 +247,35 @@ class TwilioVerifySnaTest {
         .isEqualTo(TwilioVerifySnaException.RunInMainThreadException)
       verify(exactly = 0) { emulatorDetectionHelper() }
     }
+  }
+
+  @Test
+  fun `isAvailable is true when not an emulator and cellular is available`() {
+    every { requestManager.checkCellularAvailability() } returns null
+
+    assertThat(twilioVerifySna.isAvailable()).isTrue()
+  }
+
+  @Test
+  fun `isAvailable is false on an emulator without checking the request manager`() {
+    every { emulatorDetectionHelper() } returns true
+
+    assertThat(twilioVerifySna.isAvailable()).isFalse()
+    verify(exactly = 0) { requestManager.checkCellularAvailability() }
+  }
+
+  @Test
+  fun `isAvailable is false when the request manager reports cellular unavailable`() {
+    every { requestManager.checkCellularAvailability() } returns
+      TwilioVerifySnaException.CellularNetworkNotAvailable("Mobile data is disabled")
+
+    assertThat(twilioVerifySna.isAvailable()).isFalse()
+  }
+
+  @Test
+  fun `isAvailable can be called on the main thread`() {
+    every { requestManager.checkCellularAvailability() } returns null
+
+    assertThat(twilioVerifySna.isAvailable()).isTrue()
   }
 }

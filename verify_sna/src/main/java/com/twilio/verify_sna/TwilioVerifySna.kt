@@ -32,6 +32,13 @@ import com.twilio.verify_sna.networking.VerifySnaNetworkCallbackProviderImpl
 interface TwilioVerifySna {
 
   /**
+   * Check that SNA can run on this device by checking
+   * network capabilities and the devices is not an
+   * emulator
+   */
+  fun isAvailable(): Boolean
+
+  /**
    * Consume the required SNA URL using cellular network
    * @param snaUrl Silent phone number authentication URL
    */

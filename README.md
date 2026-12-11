@@ -9,6 +9,7 @@
 - [Requirements](#Requirements)
 - [Documentation](#Documentation)
 - [Installation](#Installation)
+- [Usage](#Usage)
 - [Running the Sample App](#SampleApp)
 - [Running the Sample Backend](#SampleBackend)
 - [Using the Sample App](#UsingSampleApp)
@@ -68,6 +69,43 @@ are merged into your app at build time:
 | `INTERNET`             | Performing the request over that cellular network. |
 
 None of these is a [dangerous permission](https://developer.android.com/guide/topics/permissions/overview#dangerous_permissions), so they are granted at install time with no runtime prompt.
+
+<a name='Usage'></a>
+## Usage
+1. Import the SDK dependencies:
+```kotlin
+import com.twilio.verify_sna.ProcessUrlResult
+import com.twilio.verify_sna.TwilioVerifySna
+```
+2. Instantiate the SDK:
+```kotlin
+private val twilioVerifySna = TwilioVerifySna
+  .Builder(applicationContext)
+  .build()
+```
+3. Check cellular connectivity availability before attempting an SNA authentication (optional):
+```kotlin
+if (twilioVerifySna.isAvailable()) {
+  // Proceed with SNA URL processing
+} else {
+  // Handle the case where cellular connectivity is unavailable
+}
+```
+4. Process the SNA URL:
+```kotlin
+// Processing requires running out of Main thread
+coroutineScope.launch {
+  val result = invokeSnaSdk(snaUrl)
+  when(result) {
+    ProcessUrlResult.Success -> {
+      // Handle success scenario
+    }
+    ProcessUrlResult.Fail -> {
+      // Handle error scenario
+    }
+  }
+}
+```
 
 <a name='SampleApp'></a>
 ## Running the Sample App

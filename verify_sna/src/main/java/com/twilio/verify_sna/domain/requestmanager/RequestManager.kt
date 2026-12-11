@@ -21,6 +21,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import com.twilio.verify_sna.common.Logger
+import com.twilio.verify_sna.common.NO_ACTIVE_NETWORK_REASON
 import com.twilio.verify_sna.common.TwilioVerifySnaException
 import com.twilio.verify_sna.networking.IsMobileDataEnabledHelper
 import com.twilio.verify_sna.networking.NetworkRequestResult
@@ -38,6 +39,12 @@ private const val NETWORK_TIMEOUT_MS = 30_000L
 interface RequestManager {
 
   suspend fun processUrl(url: String): NetworkRequestResult
+
+  /**
+   * Cheap, local check of the preconditions for using the cellular network.
+   * @return null when they are met, otherwise the reason why they are not.
+   */
+  fun checkCellularAvailability(): TwilioVerifySnaException.CellularNetworkNotAvailable?
 }
 
 class ConcreteRequestManager(
@@ -51,25 +58,15 @@ class ConcreteRequestManager(
     return try {
       withTimeout(NETWORK_TIMEOUT_MS.milliseconds) {
         suspendCancellableCoroutine { continuation ->
-          val connectivityManager = context.getSystemService(
-            Context.CONNECTIVITY_SERVICE
-          ) as? ConnectivityManager
-          if (connectivityManager == null) {
-            Logger.log("ConnectivityManager not available")
+          val connectivityManager = getConnectivityManager()
+          val unavailable = checkCellularAvailability()
+          if (connectivityManager == null || unavailable != null) {
             continuation.resumeWithException(
-              TwilioVerifySnaException.CellularNetworkNotAvailable("No active network")
+              unavailable ?: TwilioVerifySnaException.CellularNetworkNotAvailable(NO_ACTIVE_NETWORK_REASON)
             )
             return@suspendCancellableCoroutine
           }
-          if (isMobileDataEnabledHelper()) {
-            Logger.log("Mobile data is enabled")
-            establishCellularConnection(connectivityManager, url, continuation)
-          } else {
-            Logger.log("Mobile data is disabled")
-            continuation.resumeWithException(
-              TwilioVerifySnaException.CellularNetworkNotAvailable("Mobile data is disabled")
-            )
-          }
+          establishCellularConnection(connectivityManager, url, continuation)
         }
       }
     } catch (timeout: TimeoutCancellationException) {
@@ -77,6 +74,22 @@ class ConcreteRequestManager(
       throw TwilioVerifySnaException.NetworkRequestTimeoutException
     }
   }
+
+  override fun checkCellularAvailability(): TwilioVerifySnaException.CellularNetworkNotAvailable? {
+    if (getConnectivityManager() == null) {
+      Logger.log("ConnectivityManager not available")
+      return TwilioVerifySnaException.CellularNetworkNotAvailable(NO_ACTIVE_NETWORK_REASON)
+    }
+    if (!isMobileDataEnabledHelper()) {
+      Logger.log("Mobile data is disabled")
+      return TwilioVerifySnaException.CellularNetworkNotAvailable("Mobile data is disabled")
+    }
+    Logger.log("Mobile data is enabled")
+    return null
+  }
+
+  private fun getConnectivityManager() =
+    context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
 
   private fun establishCellularConnection(
     connectivityManager: ConnectivityManager,

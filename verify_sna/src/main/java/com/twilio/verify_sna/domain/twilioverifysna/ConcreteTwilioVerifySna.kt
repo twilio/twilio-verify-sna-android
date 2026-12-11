@@ -20,6 +20,7 @@ import android.os.Looper
 import android.util.Patterns
 import com.twilio.verify_sna.ProcessUrlResult
 import com.twilio.verify_sna.TwilioVerifySna
+import com.twilio.verify_sna.common.EMULATOR_DETECTED_REASON
 import com.twilio.verify_sna.common.Logger
 import com.twilio.verify_sna.common.TwilioVerifySnaException
 import com.twilio.verify_sna.domain.requestmanager.RequestManager
@@ -35,6 +36,19 @@ class ConcreteTwilioVerifySna(
   private val emulatorDetectionHelper: EmulatorDetectionHelper
 ) : TwilioVerifySna {
 
+  override fun isAvailable(): Boolean {
+    val unavailable = checkAvailability()
+    Logger.log("SNA availability: ${unavailable?.message ?: "available"}")
+    return unavailable == null
+  }
+
+  private fun checkAvailability(): TwilioVerifySnaException.CellularNetworkNotAvailable? {
+    if (emulatorDetectionHelper()) {
+      return TwilioVerifySnaException.CellularNetworkNotAvailable(EMULATOR_DETECTED_REASON)
+    }
+    return requestManager.checkCellularAvailability()
+  }
+
   override suspend fun processUrl(snaUrl: String): ProcessUrlResult {
     Logger.log("Processing SNA URL: $snaUrl")
     return try {
@@ -46,7 +60,7 @@ class ConcreteTwilioVerifySna(
       }
       if (emulatorDetectionHelper()) {
         throw TwilioVerifySnaException.CellularNetworkNotAvailable(
-          "Emulator detected"
+          EMULATOR_DETECTED_REASON
         )
       }
       val snaResponse = requestManager.processUrl(snaUrl)

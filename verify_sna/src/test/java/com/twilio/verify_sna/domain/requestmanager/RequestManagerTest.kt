@@ -226,4 +226,29 @@ class RequestManagerTest {
         connectivityManager.unregisterNetworkCallback(any<NetworkCallback>())
       }
     }
+
+  @Test
+  fun `checkCellularAvailability returns null when mobile data is enabled`() {
+    every { context.getSystemService(Context.CONNECTIVITY_SERVICE) } returns mockk<ConnectivityManager>()
+    every { isMobileDataEnabledHelper() } returns true
+
+    assertThat(requestManager.checkCellularAvailability()).isNull()
+  }
+
+  @Test
+  fun `checkCellularAvailability reports mobile data disabled`() {
+    every { context.getSystemService(Context.CONNECTIVITY_SERVICE) } returns mockk<ConnectivityManager>()
+    every { isMobileDataEnabledHelper() } returns false
+
+    assertThat(requestManager.checkCellularAvailability())
+      .isEqualTo(TwilioVerifySnaException.CellularNetworkNotAvailable("Mobile data is disabled"))
+  }
+
+  @Test
+  fun `checkCellularAvailability reports missing connectivity manager`() {
+    every { context.getSystemService(Context.CONNECTIVITY_SERVICE) } returns null
+
+    assertThat(requestManager.checkCellularAvailability())
+      .isEqualTo(TwilioVerifySnaException.CellularNetworkNotAvailable("No active network"))
+  }
 }
