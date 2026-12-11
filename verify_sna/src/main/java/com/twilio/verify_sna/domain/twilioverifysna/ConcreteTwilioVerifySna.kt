@@ -49,7 +49,7 @@ class ConcreteTwilioVerifySna(
     return requestManager.checkCellularAvailability()
   }
 
-  override suspend fun processUrl(snaUrl: String): ProcessUrlResult {
+  override suspend fun processUrl(snaUrl: String, timeout: Long): ProcessUrlResult {
     Logger.log("Processing SNA URL: $snaUrl")
     return try {
       if (!Patterns.WEB_URL.matcher(snaUrl).matches()) {
@@ -63,7 +63,7 @@ class ConcreteTwilioVerifySna(
           EMULATOR_DETECTED_REASON
         )
       }
-      val snaResponse = requestManager.processUrl(snaUrl)
+      val snaResponse = requestManager.processUrl(snaUrl, timeout)
       if (isMessageValid(snaResponse.message)) {
         Logger.log("SNA URL processed successfully")
         return ProcessUrlResult.Success(snaResponse)

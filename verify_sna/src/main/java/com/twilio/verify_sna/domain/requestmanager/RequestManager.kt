@@ -34,11 +34,11 @@ import kotlinx.coroutines.withTimeout
 import kotlin.coroutines.resumeWithException
 import kotlin.time.Duration.Companion.milliseconds
 
-private const val NETWORK_TIMEOUT_MS = 30_000L
+const val NETWORK_TIMEOUT_MS = 30_000L
 
 interface RequestManager {
 
-  suspend fun processUrl(url: String): NetworkRequestResult
+  suspend fun processUrl(url: String, timeout:Long = NETWORK_TIMEOUT_MS): NetworkRequestResult
 
   /**
    * Cheap, local check of the preconditions for using the cellular network.
@@ -54,9 +54,12 @@ class ConcreteRequestManager(
   private val requestNetworkWithRetryHelper: RequestNetworkWithRetryHelper
 ) : RequestManager {
 
-  override suspend fun processUrl(url: String): NetworkRequestResult {
+  override suspend fun processUrl(
+    url: String,
+    timeout: Long
+  ): NetworkRequestResult {
     return try {
-      withTimeout(NETWORK_TIMEOUT_MS.milliseconds) {
+      withTimeout(timeout.milliseconds) {
         suspendCancellableCoroutine { continuation ->
           val connectivityManager = getConnectivityManager()
           val unavailable = checkCellularAvailability()

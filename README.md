@@ -94,14 +94,51 @@ if (twilioVerifySna.isAvailable()) {
 4. Process the SNA URL:
 ```kotlin
 // Processing requires running out of Main thread
-coroutineScope.launch {
+coroutineScope.launch(Dispatchers.IO) {
   val result = invokeSnaSdk(snaUrl)
   when(result) {
-    ProcessUrlResult.Success -> {
+    is ProcessUrlResult.Success -> {
       // Handle success scenario
     }
-    ProcessUrlResult.Fail -> {
+    is ProcessUrlResult.Fail -> {
       // Handle error scenario
+    }
+  }
+}
+```
+Alternatively, process the SNA URL with timeout:
+```kotlin
+val result = invokeSnaSdk(snaUrl, timeout = 5000L)
+```
+
+5. Full implementation demonstration:
+```kotlin
+class LoginActivity : AppCompatActivity() {
+  private val twilioVerifySna: TwilioVerifySna by lazy {
+    TwilioVerifySna
+      .Builder(applicationContext)
+      .build()
+  }
+
+  fun verifySnaUrl(snaUrl: String) {
+    if (!twilioVerifySna.isAvailable()) {
+      // SNA is not available on this device
+      return
+    }
+    lifecycleScope.launch {
+      val result = withContext(Dispatchers.IO) {
+        // Consume SNA URL using the SDK
+        twilioVerifySna.processUrl(snaUrl)
+      }
+      when (result) {
+        is Success -> {
+          // Handle success scenario
+        }
+
+        is Fail -> {
+          // Handle error scenario
+        }
+      }
     }
   }
 }

@@ -228,6 +228,31 @@ class RequestManagerTest {
     }
 
   @Test
+  fun `Process an Url times out after the custom timeout`() = runTest {
+    val testUrl = "test.url.com"
+    val customTimeout = 1_000L
+    val connectivityManager: ConnectivityManager = mockk(relaxed = true)
+
+    every {
+      context.getSystemService(Context.CONNECTIVITY_SERVICE)
+    } returns connectivityManager
+    every { isMobileDataEnabledHelper() } returns true
+
+    var thrown: Throwable? = null
+    try {
+      requestManager.processUrl(testUrl, customTimeout)
+    } catch (e: Throwable) {
+      thrown = e
+    }
+
+    assertThat(thrown)
+      .isInstanceOf(TwilioVerifySnaException.NetworkRequestTimeoutException::class.java)
+    // Virtual time proves the custom value was used instead of the 30s default.
+    assertThat(testScheduler.currentTime).isEqualTo(customTimeout)
+    verify { connectivityManager.unregisterNetworkCallback(any<NetworkCallback>()) }
+  }
+
+  @Test
   fun `checkCellularAvailability returns null when mobile data is enabled`() {
     every { context.getSystemService(Context.CONNECTIVITY_SERVICE) } returns mockk<ConnectivityManager>()
     every { isMobileDataEnabledHelper() } returns true

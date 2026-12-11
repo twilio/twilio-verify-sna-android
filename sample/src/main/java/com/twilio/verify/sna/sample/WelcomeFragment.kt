@@ -17,7 +17,6 @@ package com.twilio.verify.sna.sample
 
 import android.content.Context
 import android.os.Bundle
-import android.telephony.TelephonyManager
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -25,8 +24,6 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.twilio.verify.sna.sample.databinding.FragmentWelcomeBinding
-import com.twilio.verify_sna.networking.IsMobileDataEnabledHelper
-import com.twilio.verify_sna.networking.IsMobileDataEnabledHelperImpl
 
 private const val PHONE_NUMBER_KEY = "phoneNumber"
 private const val BACKEND_URL_KEY = "backendUrl"
@@ -34,10 +31,6 @@ private const val BACKEND_URL_KEY = "backendUrl"
 class WelcomeFragment : Fragment() {
 
   private lateinit var binding: FragmentWelcomeBinding
-
-  private val isMobileDataEnabledHelper: IsMobileDataEnabledHelper by lazy {
-    IsMobileDataEnabledHelperImpl(requireContext().applicationContext)
-  }
 
   override fun onCreateView(
     inflater: LayoutInflater,
