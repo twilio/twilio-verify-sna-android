@@ -16,6 +16,9 @@
 
 package com.twilio.verify_sna.common
 
+const val EMULATOR_DETECTED_REASON = "Emulator detected"
+const val NO_ACTIVE_NETWORK_REASON = "No active network"
+
 sealed class TwilioVerifySnaException(
   description: String,
   technicalError: String? = null,

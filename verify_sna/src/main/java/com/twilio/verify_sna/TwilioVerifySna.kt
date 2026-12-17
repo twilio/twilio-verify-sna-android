@@ -18,6 +18,7 @@ package com.twilio.verify_sna
 
 import android.content.Context
 import com.twilio.verify_sna.domain.requestmanager.ConcreteRequestManager
+import com.twilio.verify_sna.domain.requestmanager.NETWORK_TIMEOUT_MS
 import com.twilio.verify_sna.domain.requestmanager.RequestManager
 import com.twilio.verify_sna.domain.twilioverifysna.ConcreteTwilioVerifySna
 import com.twilio.verify_sna.hardware.EmulatorDetectionHelperImpl
@@ -32,10 +33,18 @@ import com.twilio.verify_sna.networking.VerifySnaNetworkCallbackProviderImpl
 interface TwilioVerifySna {
 
   /**
+   * Check that SNA can run on this device by checking
+   * network capabilities and the devices is not an
+   * emulator
+   */
+  fun isAvailable(): Boolean
+
+  /**
    * Consume the required SNA URL using cellular network
    * @param snaUrl Silent phone number authentication URL
+   * @param timeout Time in milliseconds to wait for the network request to complete
    */
-  suspend fun processUrl(snaUrl: String): ProcessUrlResult
+  suspend fun processUrl(snaUrl: String, timeout: Long = NETWORK_TIMEOUT_MS): ProcessUrlResult
 
   class Builder(
     context: Context

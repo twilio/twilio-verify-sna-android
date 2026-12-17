@@ -72,6 +72,12 @@ class VerifyingFragment : Fragment() {
     // Each verification starts a new log session, so the Logs screen shows only the latest one
     Logger.startNewSession()
     Logger.log("Sample: starting verification for ${args.phoneNumber}")
+    // Skip the backend round trip when SNA can't run on this device (emulator, mobile data off)
+    if (!twilioVerifySna.isAvailable()) {
+      Logger.log("Sample: SNA is not available on this device")
+      onFail()
+      return
+    }
     viewLifecycleOwner.lifecycleScope.launch {
       val snaUrl = getSnaUrl(args.backendUrl, args.phoneNumber)
       if (snaUrl.isNullOrEmpty()) {

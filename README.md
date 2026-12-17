@@ -9,6 +9,7 @@
 - [Requirements](#Requirements)
 - [Documentation](#Documentation)
 - [Installation](#Installation)
+- [Usage](#Usage)
 - [Running the Sample App](#SampleApp)
 - [Running the Sample Backend](#SampleBackend)
 - [Using the Sample App](#UsingSampleApp)
@@ -68,6 +69,80 @@ are merged into your app at build time:
 | `INTERNET`             | Performing the request over that cellular network. |
 
 None of these is a [dangerous permission](https://developer.android.com/guide/topics/permissions/overview#dangerous_permissions), so they are granted at install time with no runtime prompt.
+
+<a name='Usage'></a>
+## Usage
+1. Import the SDK dependencies:
+```kotlin
+import com.twilio.verify_sna.ProcessUrlResult
+import com.twilio.verify_sna.TwilioVerifySna
+```
+2. Instantiate the SDK:
+```kotlin
+private val twilioVerifySna = TwilioVerifySna
+  .Builder(applicationContext)
+  .build()
+```
+3. Check cellular connectivity availability before attempting an SNA authentication (optional):
+```kotlin
+if (twilioVerifySna.isAvailable()) {
+  // Proceed with SNA URL processing
+} else {
+  // Handle the case where cellular connectivity is unavailable
+}
+```
+4. Process the SNA URL:
+```kotlin
+// Processing requires running out of Main thread
+coroutineScope.launch(Dispatchers.IO) {
+  val result = invokeSnaSdk(snaUrl)
+  when(result) {
+    is ProcessUrlResult.Success -> {
+      // Handle success scenario
+    }
+    is ProcessUrlResult.Fail -> {
+      // Handle error scenario
+    }
+  }
+}
+```
+Alternatively, process the SNA URL with timeout:
+```kotlin
+val result = invokeSnaSdk(snaUrl, timeout = 5000L)
+```
+
+5. Full implementation demonstration:
+```kotlin
+class LoginActivity : AppCompatActivity() {
+  private val twilioVerifySna: TwilioVerifySna by lazy {
+    TwilioVerifySna
+      .Builder(applicationContext)
+      .build()
+  }
+
+  fun verifySnaUrl(snaUrl: String) {
+    if (!twilioVerifySna.isAvailable()) {
+      // SNA is not available on this device
+      return
+    }
+    lifecycleScope.launch {
+      val result = withContext(Dispatchers.IO) {
+        // Consume SNA URL using the SDK
+        twilioVerifySna.processUrl(snaUrl)
+      }
+      when (result) {
+        is Success -> {
+          // Handle success scenario
+        }
+
+        is Fail -> {
+          // Handle error scenario
+        }
+      }
+    }
+  }
+}
+```
 
 <a name='SampleApp'></a>
 ## Running the Sample App
