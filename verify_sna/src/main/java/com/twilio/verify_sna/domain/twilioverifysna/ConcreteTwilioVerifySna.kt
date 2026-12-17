@@ -23,6 +23,7 @@ import com.twilio.verify_sna.TwilioVerifySna
 import com.twilio.verify_sna.common.Logger
 import com.twilio.verify_sna.common.TwilioVerifySnaException
 import com.twilio.verify_sna.domain.requestmanager.RequestManager
+import com.twilio.verify_sna.hardware.EmulatorDetectionHelper
 
 /**
  * Constant used for validating the SNA URL results, this may change if the provider changes the implementation.
@@ -30,7 +31,8 @@ import com.twilio.verify_sna.domain.requestmanager.RequestManager
 private const val SUCCESS_PATH = "ErrorCode=0&ErrorDescription=Success"
 
 class ConcreteTwilioVerifySna(
-  private val requestManager: RequestManager
+  private val requestManager: RequestManager,
+  private val emulatorDetectionHelper: EmulatorDetectionHelper
 ) : TwilioVerifySna {
 
   override suspend fun processUrl(snaUrl: String): ProcessUrlResult {
@@ -41,6 +43,11 @@ class ConcreteTwilioVerifySna(
       }
       if (Looper.myLooper() == Looper.getMainLooper()) {
         throw TwilioVerifySnaException.RunInMainThreadException
+      }
+      if (emulatorDetectionHelper()) {
+        throw TwilioVerifySnaException.CellularNetworkNotAvailable(
+          "Emulator detected"
+        )
       }
       val snaResponse = requestManager.processUrl(snaUrl)
       if (isMessageValid(snaResponse.message)) {

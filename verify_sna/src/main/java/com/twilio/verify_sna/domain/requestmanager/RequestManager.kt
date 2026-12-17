@@ -57,7 +57,7 @@ class ConcreteRequestManager(
           if (connectivityManager == null) {
             Logger.log("ConnectivityManager not available")
             continuation.resumeWithException(
-              TwilioVerifySnaException.CellularNetworkNotAvailable
+              TwilioVerifySnaException.CellularNetworkNotAvailable("No active network")
             )
             return@suspendCancellableCoroutine
           }
@@ -67,7 +67,7 @@ class ConcreteRequestManager(
           } else {
             Logger.log("Mobile data is disabled")
             continuation.resumeWithException(
-              TwilioVerifySnaException.CellularNetworkNotAvailable
+              TwilioVerifySnaException.CellularNetworkNotAvailable("Mobile data is disabled")
             )
           }
         }
