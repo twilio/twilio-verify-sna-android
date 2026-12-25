@@ -37,7 +37,7 @@ object SampleRepository {
     interceptor.level = HttpLoggingInterceptor.Level.BODY
     val client: OkHttpClient = OkHttpClient.Builder().addInterceptor(interceptor).build()
     val retrofit = Retrofit.Builder()
-      .baseUrl("http://foo.bar") // the URL is override by @Url param
+      .baseUrl("http://foo.bar") // the URL is overridden by @Url param
       .addConverterFactory(GsonConverterFactory.create())
       .client(client)
       .build()
@@ -45,14 +45,14 @@ object SampleRepository {
   }
 
   /**
-   * Obtain SNA URL from backendUrl and sending phoneNumber.
+   * Obtain SNA URL from backendUrl by sending phoneNumber.
    */
   suspend fun getSnaUrl(backendUrl: String, phoneNumber: String): String? {
     return sampleApi.getSnaUrl(backendUrl + START_VERIFICATION, phoneNumber).snaUrl
   }
 
   /**
-   * Obtain SNA URL from backendUrl and sending phoneNumber.
+   * Check the verification result using backendUrl and phoneNumber.
    */
   suspend fun checkVerification(backendUrl: String, phoneNumber: String): Boolean {
     return sampleApi.checkVerification(backendUrl + CHECK_VERIFICATION, phoneNumber).success
@@ -61,7 +61,7 @@ object SampleRepository {
 
 /**
  * Custom backend endpoints:
- * If you create your own backend using a Twilio template, this endpoints will be used
+ * If you create your own backend using a Twilio template, these endpoints will be used
  * for your validations, otherwise you should use your own backend implementation
  */
 const val START_VERIFICATION = "/verify-start"

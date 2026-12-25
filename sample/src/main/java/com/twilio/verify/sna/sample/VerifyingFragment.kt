@@ -63,7 +63,7 @@ class VerifyingFragment : Fragment() {
   }
 
   /**
-   * The function with perform the following tasks in order:
+   * The function will perform the following tasks in order:
    * 1. Get the SNA URL using the backend URL provided.
    * 2. Invoke the SNA SDK to ask for verifying the phone number provided.
    * 3. Check with the backend URL provided if verification was successful.
@@ -87,7 +87,7 @@ class VerifyingFragment : Fragment() {
       val result = invokeSnaSdk(snaUrl)
       // Validate the result
       if (result is ProcessUrlResult.Fail) {
-        // The validation gets a result equals to ProcessUrlResult.Fail
+        // The validation gets a result equal to ProcessUrlResult.Fail
         Logger.log("Sample: SDK failed: ${result.twilioVerifySnaException.message}")
         onFail()
         return@launch
