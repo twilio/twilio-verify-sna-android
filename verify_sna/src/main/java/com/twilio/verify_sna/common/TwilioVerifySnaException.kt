@@ -32,7 +32,7 @@ sealed class TwilioVerifySnaException(
 ) {
   object InvalidUrlException : TwilioVerifySnaException(
     description = "Invalid URL, please check the format.",
-    technicalError = "Unable to convert the URL string to an URL object."
+    technicalError = "Unable to convert the URL string to a URL object."
   )
 
   data class CellularNetworkNotAvailable(private val knownReason: String? = null) :
@@ -42,7 +42,7 @@ sealed class TwilioVerifySnaException(
       } else {
         "Cellular network not available. Reason: $knownReason"
       },
-      technicalError = "ConnectivityManager established that a cellular network is not available, running on an emulator or a device with no sim card is no supported."
+      technicalError = "ConnectivityManager established that a cellular network is not available, running on an emulator or a device with no sim card is not supported."
     )
 
   data class NoResultFromUrl(private val result: String) : TwilioVerifySnaException(
